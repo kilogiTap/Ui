@@ -1,0 +1,159 @@
+local Library = {}
+
+function Library:CreateWindow(title)
+    local ScreenGui = Instance.new("ScreenGui")
+    local MainFrame = Instance.new("Frame")
+    local UIListLayout = Instance.new("UIListLayout")
+    local TitleBar = Instance.new("TextLabel")
+
+    ScreenGui.Parent = game:GetService("CoreGui")
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
+
+    MainFrame.Size = UDim2.new(0, 350, 0, 300)
+    MainFrame.Position = UDim2.new(0.35, 0, 0.25, 0)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+    MainFrame.Name = "LibraryMain"
+
+    TitleBar.Size = UDim2.new(1, 0, 0, 30)
+    TitleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    TitleBar.Text = title
+    TitleBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TitleBar.Font = Enum.Font.GothamBold
+    TitleBar.TextSize = 14
+    TitleBar.Parent = MainFrame
+
+    local Container = Instance.new("Frame")
+    Container.Parent = MainFrame
+    Container.BackgroundTransparency = 1
+    Container.Position = UDim2.new(0, 0, 0, 35)
+    Container.Size = UDim2.new(1, 0, 1, -35)
+    
+    UIListLayout.Parent = Container
+    UIListLayout.Padding = UDim.new(0, 6)
+    
+    local window = {}
+    
+    function window:CreateTab(tabname)
+        local Tab = Instance.new("Frame")
+        Tab.BackgroundTransparency = 1
+        Tab.Size = UDim2.new(1, 0, 0, 250)
+        Tab.Parent = Container
+        
+        local TabList = Instance.new("UIListLayout")
+        TabList.Padding = UDim.new(0, 6)
+        TabList.Parent = Tab
+
+        local tab = {}
+
+        function tab:CreateButton(text, callback)
+            local Button = Instance.new("TextButton")
+            Button.Size = UDim2.new(1, -10, 0, 25)
+            Button.Position = UDim2.new(0, 5, 0, 0)
+            Button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Button.Text = text
+            Button.Font = Enum.Font.Gotham
+            Button.TextSize = 14
+            Button.Parent = Tab
+            Button.MouseButton1Click:Connect(callback)
+        end
+
+        function tab:CreateToggle(text, default, callback)
+            local Toggle = Instance.new("TextButton")
+            Toggle.Size = UDim2.new(1, -10, 0, 25)
+            Toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            Toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Toggle.Text = text .. ": " .. tostring(default)
+            Toggle.Font = Enum.Font.Gotham
+            Toggle.TextSize = 14
+            Toggle.Parent = Tab
+            local state = default
+            Toggle.MouseButton1Click:Connect(function()
+                state = not state
+                Toggle.Text = text .. ": " .. tostring(state)
+                callback(state)
+            end)
+        end
+
+        function tab:CreateColorPicker(text, defaultColor, callback)
+            local Button = Instance.new("TextButton")
+            Button.Size = UDim2.new(1, -10, 0, 25)
+            Button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Button.Text = text
+            Button.Font = Enum.Font.Gotham
+            Button.TextSize = 14
+            Button.Parent = Tab
+
+            local color = defaultColor
+            Button.MouseButton1Click:Connect(function()
+                color = Color3.fromHSV(math.random(), 1, 1)
+                Button.BackgroundColor3 = color
+                callback(color)
+            end)
+        end
+
+        function tab:CreateSlider(text, min, max, default, suffix, callback)
+            local Frame = Instance.new("Frame")
+            Frame.Size = UDim2.new(1, -10, 0, 25)
+            Frame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            Frame.Parent = Tab
+
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(1, 0, 1, 0)
+            Label.BackgroundTransparency = 1
+            Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 14
+            Label.Text = text .. ": " .. default .. " " .. suffix
+            Label.Parent = Frame
+
+            local Slider = Instance.new("TextButton")
+            Slider.Size = UDim2.new(0, (default / max) * Frame.AbsoluteSize.X, 1, 0)
+            Slider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            Slider.Text = ""
+            Slider.Parent = Frame
+
+            local value = default
+            Slider.MouseButton1Click:Connect(function()
+                value = math.random(min, max)
+                Label.Text = text .. ": " .. value .. " " .. suffix
+                callback(value)
+            end)
+        end
+
+        function tab:CreateLabel(text)
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(1, -10, 0, 25)
+            Label.BackgroundTransparency = 1
+            Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Label.Text = text
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 14
+            Label.Parent = Tab
+        end
+
+        function tab:CreateParagraph(title, content)
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(1, -10, 0, 40)
+            Label.BackgroundTransparency = 1
+            Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+            Label.Text = title .. "\n" .. content
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 14
+            Label.TextWrapped = true
+            Label.Parent = Tab
+        end
+
+        return tab
+    end
+
+    MainFrame.Parent = ScreenGui
+    return window
+end
+
+return Library
